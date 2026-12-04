@@ -1,0 +1,39 @@
+_base_: base.yaml
+data:
+  dataset: oral
+  domain: oral
+  root: data/raw/oral_cavity          # Zenodo 10664056 (user supplied)
+  adapter: folder                      # folder | csv  (see src/data/datasets.py)
+  splits_dir: data/splits/oral
+  exclude_dirs: [annotations, masks]
+  # Folder name -> canonical label. Folders NOT listed here raise an error (no guessing).
+  label_map:
+    healthy: healthy
+    normal: healthy
+    benign: benign
+    opmd: OPMD
+    "oral potentially malignant disorders": OPMD
+    "oral cancer": cancer
+    cancer: cancer
+  class_order: [healthy, benign, OPMD, cancer]
+  patient_id_regex: null               # set if file names encode the patient (e.g. "^(P\\d+)_")
+model:
+  name: efficientnet
+  pretrained: true
+  image_size: 224
+training:
+  epochs: 30
+  batch_size: 2
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 7
+  amp: true
+  grad_clip: 1.0
+  grad_accum_steps: 8
+  scheduler: cosine
+ensemble:
+  enabled: true
+  calibration: temperature_scaling
+  gating: true
+  stacking: true
+  require_all_models: true

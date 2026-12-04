@@ -1,0 +1,111 @@
+# Base configuration. Other configs inherit from this via `_base_: base.yaml`.
+seed: 42
+device: auto            # auto | cpu | cuda
+experiment_name: throatguard
+deterministic: false
+
+data:
+  dataset: null         # oral | laryngeal | multi_oscc | domain  (set by dataset configs)
+  domain: null          # oral | laryngeal | histopathology
+  root: null            # raw dataset directory (user supplied)
+  dataset_version: unspecified   # record the exact release/DOI/commit you downloaded
+  manifest: null        # default: data/metadata/<dataset>_manifest.csv
+  splits_dir: data/splits
+  split_ratios: [0.70, 0.15, 0.15]
+  patient_id_regex: null          # regex (1 group) to derive patient id from file name/path
+  label_column: label
+  class_order: null
+  num_workers: 0
+  image_size: 224
+
+preprocessing:
+  clahe: false
+  stain_norm: none      # none | reinhard   (histopathology only; target stats fitted on TRAIN images)
+  stain_sample_size: 50
+  quality:
+    blur_threshold: 60.0
+    min_brightness: 35.0
+    max_brightness: 225.0
+    min_size: 64
+  drop_corrupted: true
+
+augmentation:
+  enabled: true
+  scale: [0.75, 1.0]
+  rotation_degrees: 15
+  color_jitter: {brightness: 0.2, contrast: 0.2, saturation: 0.1, hue: 0.02}
+  gaussian_noise_std: 0.02
+  gaussian_noise_p: 0.3
+  affine_translate: 0.05
+
+model:
+  name: convnext
+  pretrained: true
+  image_size: 224
+  drop_rate: 0.1
+  timm_names: {}        # optional per-model override, e.g. {convnext: convnext_atto}
+
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 7
+  min_delta: 0.0
+  monitor: val_loss     # val_loss | val_balanced_accuracy
+  amp: true             # effective on CUDA only
+  grad_clip: 1.0
+  grad_accum_steps: 1
+  scheduler: cosine     # cosine | plateau | none
+  warmup_epochs: 1
+  loss: weighted_ce     # ce | weighted_ce | focal | bce
+  focal_gamma: 2.0
+  label_smoothing: 0.0
+  multitask: false
+
+ensemble:
+  enabled: true
+  calibration: temperature_scaling
+  gating: true
+  stacking: false
+  weight_temperature: 0.5      # softmax temperature for validation-score weights
+  selection_metric: balanced_accuracy   # used on VALIDATION split only
+  gating_cfg:
+    feature_mode: probs        # probs | embedding
+    embedding_model: null      # model whose embedding feeds the gate when feature_mode=embedding
+    hidden: 64
+    dropout: 0.1
+    epochs: 300
+    lr: 0.005
+    weight_decay: 0.01
+    uniform_reg: 0.05          # KL(w || uniform) regulariser, prevents collapse onto one model
+    patience: 30
+    holdout_fraction: 0.2
+
+inference:
+  uncertainty_threshold: 0.70
+  ensemble_method: gating      # gating | weighted | stacking
+  explain: true
+  explain_model: null          # null = highest-weighted model
+  domain_classifier: {mode: manual, checkpoint: checkpoints/domain/convnext/best.pt, threshold: 0.80}
+  cancer_associated_classes: [cancer, oral cancer, oscc, malignant]
+  results_dir: results
+
+paths:
+  checkpoints: checkpoints
+  results: results
+
+pipelines:
+  oral:
+    config: configs/oral.yaml
+    # Five independent backbones + per-dataset adaptive ensemble.
+    models: [efficientnet, convnext, swin, vit, beit]
+    require_all_models: true
+  laryngeal:
+    config: configs/laryngeal.yaml
+    models: [efficientnet, convnext, swin, vit, beit]
+    require_all_models: true
+  histopathology:
+    config: configs/oscc.yaml
+    models: [efficientnet, convnext, swin, vit, beit]
+    require_all_models: true

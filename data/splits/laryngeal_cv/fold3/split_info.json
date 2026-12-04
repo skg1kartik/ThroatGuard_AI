@@ -1,0 +1,15 @@
+{
+  "experiment": "laryngeal_three_fold_patient_group_cv",
+  "held_out_fold": "FOLD 3",
+  "training_folds": [
+    "FOLD 1",
+    "FOLD 2"
+  ],
+  "train_rows": 880,
+  "validation_rows": 0,
+  "test_rows": 440,
+  "patient_grouping_basis": "Original FOLD 1/2/3 are documented as patient-level folds in the source paper; individual patient IDs are not available in the patch CSVs.",
+  "validation_policy": "No validation split; fixed epoch schedule; no early stopping.",
+  "test_policy": "Held-out fold used only for final evaluation in this run.",
+  "prior_exposure_note": "Follow-up CV analysis after prior inspection of the original FOLD 3 test results; not a fully untouched or preregistered evaluation."
+}

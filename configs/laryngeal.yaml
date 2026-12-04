@@ -1,0 +1,33 @@
+﻿_base_: base.yaml
+data:
+  dataset: laryngeal
+  domain: laryngeal
+  root: data/raw/laryngeal-dataset     # https://github.com/Hafizrna/laryngeal-dataset (user supplied)
+  adapter: folder
+  exclude_dirs: [docs_support]
+  splits_dir: data/splits/laryngeal
+  label_map: {le: Le, he: He, hbv: HBv, ipcl: IPCL}   # ONLY the four documented classes
+  class_order: [Le, He, HBv, IPCL]
+  patient_id_regex: null               # inspect the dataset: use e.g. "^(\\d+)_" if names encode patient id
+  num_workers: 0
+model:
+  name: convnext
+  image_size: 224
+
+training:
+  epochs: 30
+  batch_size: 2
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 7
+  amp: true
+  grad_clip: 1.0
+  grad_accum_steps: 8
+  scheduler: cosine
+  warmup_epochs: 1
+ensemble:
+  enabled: true
+  calibration: temperature_scaling
+  gating: true
+  stacking: false
+  require_all_models: true

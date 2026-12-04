@@ -1,0 +1,43 @@
+_base_: base.yaml
+data:
+  dataset: multi_oscc
+  domain: histopathology
+  root: data/raw/OSCC-PathologyImageDataset   # https://github.com/guanjinquan/OSCC-PathologyImageDataset
+  adapter: csv
+  splits_dir: data/splits/multi_oscc
+  # CSV adapter: map YOUR annotation file's columns here (run `python scripts/prepare_datasets.py inspect ...`).
+  csv:
+    file: annotations.csv              # VERIFY with prepare_datasets.py inspect; release layouts can differ
+    path_column: image_path             # change to the actual image-path column
+    patient_column: patient_id          # change to the actual patient-ID column
+    label_column: TD                    # primary single-task target; verify actual column and values
+    image_root: ""                     # prefix joined to path_column (relative to data.root)
+    task_columns: {REC: REC, LNM: LNM, TD: TD, TI: TI, CE: CE, PI: PI}
+  label_column: TD                     # primary task for single-task training (WD/MD/PD)
+  tasks: [TD, LNM, TI, CE, PI, REC]    # heads used when training.multitask=true
+  image_size: 224
+training:
+  multitask: false
+  task_loss_weights: {TD: 1.0, LNM: 1.0, TI: 1.0, CE: 1.0, PI: 1.0, REC: 1.0}
+preprocessing:
+  stain_norm: none
+model:
+  name: convnext
+  pretrained: true
+  image_size: 224
+training:
+  epochs: 30
+  batch_size: 1
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 7
+  amp: true
+  grad_clip: 1.0
+  grad_accum_steps: 16
+  scheduler: cosine
+ensemble:
+  enabled: true
+  calibration: temperature_scaling
+  gating: true
+  stacking: true
+  require_all_models: true

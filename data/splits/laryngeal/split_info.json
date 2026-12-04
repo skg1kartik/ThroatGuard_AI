@@ -1,0 +1,21 @@
+{
+  "seed": null,
+  "ratios": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "patient_level": false,
+  "split_method": "pre-existing dataset fold directories; train=FOLD 1, val=FOLD 2, test=FOLD 3",
+  "note": "Dataset README reports 33 patients and three folds but this split does not independently verify patient IDs or prove folds are patient-disjoint. No patient identifiers are supplied in filenames.",
+  "n_images": {
+    "train": 440,
+    "val": 440,
+    "test": 440
+  },
+  "n_groups": {
+    "train": 1,
+    "val": 1,
+    "test": 1
+  }
+}

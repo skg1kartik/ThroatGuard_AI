@@ -1,0 +1,240 @@
+{
+  "timestamp_utc": "2026-11-01T10:03:56.305424+00:00",
+  "python_version": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch_version": "2.14.1+cu126",
+  "cuda_version": "12.6",
+  "cuda_available": true,
+  "git_commit": null,
+  "seed": 42,
+  "dataset": "laryngeal",
+  "dataset_version": "unspecified",
+  "manifest_sha256": "8f64a423ae0f5104f520197258bf7e0df1914d5a8f3bb2f950ebbd82c9999921",
+  "model_config": {
+    "name": "convnext",
+    "pretrained": true,
+    "image_size": 224,
+    "drop_rate": 0.1,
+    "timm_names": {}
+  },
+  "training_config": {
+    "epochs": 30,
+    "batch_size": 2,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "early_stopping_patience": 7,
+    "min_delta": 0.0,
+    "monitor": "val_loss",
+    "amp": true,
+    "grad_clip": 1.0,
+    "grad_accum_steps": 8,
+    "scheduler": "cosine",
+    "warmup_epochs": 1,
+    "loss": "weighted_ce",
+    "focal_gamma": 2.0,
+    "label_smoothing": 0.0,
+    "multitask": false
+  },
+  "config": {
+    "seed": 42,
+    "device": "auto",
+    "experiment_name": "throatguard",
+    "deterministic": false,
+    "data": {
+      "dataset": "laryngeal",
+      "domain": "laryngeal",
+      "root": "data/raw/laryngeal-dataset",
+      "dataset_version": "unspecified",
+      "manifest": "data\\metadata\\laryngeal_manifest.csv",
+      "splits_dir": "data/splits/laryngeal",
+      "split_ratios": [
+        0.7,
+        0.15,
+        0.15
+      ],
+      "patient_id_regex": null,
+      "label_column": "label",
+      "class_order": [
+        "Le",
+        "He",
+        "HBv",
+        "IPCL"
+      ],
+      "num_workers": 0,
+      "image_size": 224,
+      "adapter": "folder",
+      "exclude_dirs": [
+        "docs_support"
+      ],
+      "label_map": {
+        "le": "Le",
+        "he": "He",
+        "hbv": "HBv",
+        "ipcl": "IPCL"
+      }
+    },
+    "preprocessing": {
+      "clahe": false,
+      "stain_norm": "none",
+      "stain_sample_size": 50,
+      "quality": {
+        "blur_threshold": 60.0,
+        "min_brightness": 35.0,
+        "max_brightness": 225.0,
+        "min_size": 64
+      },
+      "drop_corrupted": true
+    },
+    "augmentation": {
+      "enabled": true,
+      "scale": [
+        0.75,
+        1.0
+      ],
+      "rotation_degrees": 15,
+      "color_jitter": {
+        "brightness": 0.2,
+        "contrast": 0.2,
+        "saturation": 0.1,
+        "hue": 0.02
+      },
+      "gaussian_noise_std": 0.02,
+      "gaussian_noise_p": 0.3,
+      "affine_translate": 0.05
+    },
+    "model": {
+      "name": "convnext",
+      "pretrained": true,
+      "image_size": 224,
+      "drop_rate": 0.1,
+      "timm_names": {}
+    },
+    "training": {
+      "epochs": 30,
+      "batch_size": 2,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0001,
+      "early_stopping_patience": 7,
+      "min_delta": 0.0,
+      "monitor": "val_loss",
+      "amp": true,
+      "grad_clip": 1.0,
+      "grad_accum_steps": 8,
+      "scheduler": "cosine",
+      "warmup_epochs": 1,
+      "loss": "weighted_ce",
+      "focal_gamma": 2.0,
+      "label_smoothing": 0.0,
+      "multitask": false
+    },
+    "ensemble": {
+      "enabled": true,
+      "calibration": "temperature_scaling",
+      "gating": true,
+      "stacking": false,
+      "weight_temperature": 0.5,
+      "selection_metric": "balanced_accuracy",
+      "gating_cfg": {
+        "feature_mode": "probs",
+        "embedding_model": null,
+        "hidden": 64,
+        "dropout": 0.1,
+        "epochs": 300,
+        "lr": 0.005,
+        "weight_decay": 0.01,
+        "uniform_reg": 0.05,
+        "patience": 30,
+        "holdout_fraction": 0.2
+      },
+      "require_all_models": true
+    },
+    "inference": {
+      "uncertainty_threshold": 0.7,
+      "ensemble_method": "gating",
+      "explain": true,
+      "explain_model": null,
+      "domain_classifier": {
+        "mode": "manual",
+        "checkpoint": "checkpoints/domain/convnext/best.pt",
+        "threshold": 0.8
+      },
+      "cancer_associated_classes": [
+        "cancer",
+        "oral cancer",
+        "oscc",
+        "malignant"
+      ],
+      "results_dir": "results"
+    },
+    "paths": {
+      "checkpoints": "checkpoints",
+      "results": "results"
+    },
+    "pipelines": {
+      "oral": {
+        "config": "configs/oral.yaml",
+        "models": [
+          "efficientnet",
+          "convnext",
+          "swin",
+          "vit",
+          "beit"
+        ],
+        "require_all_models": true
+      },
+      "laryngeal": {
+        "config": "configs/laryngeal.yaml",
+        "models": [
+          "efficientnet",
+          "convnext",
+          "swin",
+          "vit",
+          "beit"
+        ],
+        "require_all_models": true
+      },
+      "histopathology": {
+        "config": "configs/oscc.yaml",
+        "models": [
+          "efficientnet",
+          "convnext",
+          "swin",
+          "vit",
+          "beit"
+        ],
+        "require_all_models": true
+      }
+    }
+  },
+  "model_name": "vit",
+  "classes": {
+    "label": [
+      "Le",
+      "He",
+      "HBv",
+      "IPCL"
+    ]
+  },
+  "split_info": {
+    "seed": null,
+    "ratios": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "patient_level": false,
+    "split_method": "pre-existing dataset fold directories; train=FOLD 1, val=FOLD 2, test=FOLD 3",
+    "note": "Dataset README reports 33 patients and three folds but this split does not independently verify patient IDs or prove folds are patient-disjoint. No patient identifiers are supplied in filenames.",
+    "n_images": {
+      "train": 440,
+      "val": 440,
+      "test": 440
+    },
+    "n_groups": {
+      "train": 1,
+      "val": 1,
+      "test": 1
+    }
+  },
+  "device": "cuda"
+}

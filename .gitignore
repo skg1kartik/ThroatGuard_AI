@@ -1,0 +1,10 @@
+venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.log
+
+# Local Python environment
+/venv/
+/.venv/

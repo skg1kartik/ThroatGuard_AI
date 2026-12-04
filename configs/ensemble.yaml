@@ -1,0 +1,11 @@
+_base_: base.yaml
+# Inference / ensemble configuration used by scripts/fit_ensemble.py, scripts/evaluate.py,
+# src/inference/pipeline.py and app/app.py.
+ensemble:
+  enabled: true
+  calibration: temperature_scaling
+  gating: true
+  stacking: true
+inference:
+  uncertainty_threshold: 0.70
+  ensemble_method: gating

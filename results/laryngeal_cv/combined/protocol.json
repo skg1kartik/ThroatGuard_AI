@@ -1,0 +1,33 @@
+{
+  "experiment": "laryngeal_three_fold_patient_group_cv",
+  "folds_run": [
+    "1",
+    "2",
+    "3"
+  ],
+  "models": [
+    "efficientnet",
+    "convnext",
+    "swin",
+    "vit",
+    "beit"
+  ],
+  "epochs": 30,
+  "seed_base": 42,
+  "device": "cuda",
+  "ensemble": "uncalibrated equal-weight mean of member softmax probabilities",
+  "validation": "not used",
+  "early_stopping": false,
+  "temperature_scaling": false,
+  "learned_weights": false,
+  "gating": false,
+  "stacking": false,
+  "source_fold_sizes": {
+    "FOLD 1": 440,
+    "FOLD 2": 440,
+    "FOLD 3": 440
+  },
+  "train_size_per_run": 880,
+  "test_size_per_run": 440,
+  "prior_exposure_note": "Follow-up CV analysis after prior inspection of the original FOLD 3 test results; not a fully untouched or preregistered evaluation."
+}

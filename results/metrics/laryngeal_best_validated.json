@@ -1,0 +1,7 @@
+{
+  "best_validated_model": "Adaptive Ensemble",
+  "selection_split": "val",
+  "criterion": "balanced_accuracy",
+  "val_value": 0.9772727272727273,
+  "note": "Ensembles are fitted on the validation split, so their validation scores are optimistic; confirm on the untouched test table."
+}
